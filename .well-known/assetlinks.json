@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alaa.vault",
+      "sha256_cert_fingerprints": [
+        "74:68:F5:50:E8:B6:2A:5F:EC:8A:90:56:F7:AD:38:3C:01:DA:AE:A4:B3:28:80:C0:96:02:86:E9:91:20:70:87"
+      ]
+    }
+  }
+]

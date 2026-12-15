@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1620">
+<title>خزنة كلمات السر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0e1620; --bg2:#141f2b; --card:#17232f; --line:#243544;
+    --txt:#e8eef4; --dim:#93a4b5; --accent:#2fb8a0; --accent2:#1f8f7c;
+    --danger:#e05a5a; --warn:#e0b05a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",Tahoma,sans-serif;
+    font-size:16px;line-height:1.6}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  h2{font-size:1.05rem;margin:0 0 10px;color:var(--txt)}
+  p{margin:0 0 10px}
+  small,.dim{color:var(--dim)}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .top h1{flex:1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .notice{border-color:#3d4a2f;background:#1a2318}
+  .notice b{color:var(--warn)}
+  label{display:block;font-size:.9rem;color:var(--dim);margin:10px 0 4px}
+  input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:12px;font:inherit;font-size:1rem}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  textarea{min-height:76px;resize:vertical}
+  button{font:inherit;font-size:1rem;border:0;border-radius:12px;padding:13px 16px;cursor:pointer}
+  .btn{background:var(--accent);color:#06231e;font-weight:700;width:100%}
+  .btn:active{background:var(--accent2)}
+  .btn2{background:var(--bg2);color:var(--txt);border:1px solid var(--line);width:100%}
+  .btn3{background:transparent;color:var(--accent);border:1px solid var(--accent2)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .icon-btn{background:var(--bg2);color:var(--txt);border:1px solid var(--line);padding:10px 12px;border-radius:10px;font-size:.85rem}
+  .entry{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);
+    border:1px solid var(--line);margin-bottom:8px}
+  .entry .meta{flex:1;min-width:0}
+  .entry .site{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .entry .user{font-size:.85rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .avatar{width:38px;height:38px;border-radius:12px;background:#1f3a44;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .empty{text-align:center;color:var(--dim);padding:28px 8px}
+  .fab{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:calc(18px + env(safe-area-inset-bottom));
+    width:auto;padding:14px 26px;border-radius:30px;background:var(--accent);color:#06231e;font-weight:700;
+    box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .spacer{height:90px}
+  .pw-row{display:flex;gap:8px;align-items:center}
+  .pw-row input{flex:1;font-family:ui-monospace,monospace}
+  .strength{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+  .strength i{display:block;height:100%;width:0;background:var(--danger);transition:width .2s}
+  .toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:#0b2b26;
+    color:#bdf3e6;border:1px solid var(--accent2);padding:12px 14px;border-radius:12px;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;font-size:.92rem}
+  .toast.on{opacity:1}
+  .toast.err{background:#2b1414;color:#f3bdbd;border-color:var(--danger)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{flex:1;background:var(--bg2);color:var(--dim);border:1px solid var(--line);padding:10px;font-size:.9rem}
+  .tabs button.on{background:var(--card);color:var(--txt);border-color:var(--accent2)}
+  .hint{font-size:.82rem;color:var(--dim);margin-top:6px}
+  a{color:var(--accent)}
+  .hidden{display:none !important}
+  code{font-family:ui-monospace,monospace;font-size:.85em;background:#0b1420;padding:1px 5px;border-radius:6px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SETUP -->
+  <section id="v-setup" class="hidden">
+    <div class="top"><h1>خزنة كلمات السر</h1></div>
+    <div class="card notice">
+      <b>اقرأ السطر ده الأول:</b>
+      <p style="margin:8px 0 0">ده تطبيق بسيط مش منتج أمني مُدقَّق من شركة. مناسب لكلمات سر المواقع والحسابات العادية، ومش مناسب للبنوك أو المحافظ أو أي حاجة فيها فلوس. ولو نسيت كلمة السر الرئيسية مفيش استرجاع — مفيش سيرفر بيملك مفتاحك.</p>
+    </div>
+    <div class="card">
+      <h2>اختار كلمة سر رئيسية</h2>
+      <p class="dim" style="font-size:.9rem">دي الكلمة الوحيدة اللي هتفتكرها. منها بيتولّد مفتاح التشفير، ومحدش هيشوفها غيرك.</p>
+      <label for="s-pw">كلمة السر الرئيسية</label>
+      <div class="pw-row">
+        <input id="s-pw" type="password" autocomplete="new-password" placeholder="12 حرف على الأقل">
+        <button class="icon-btn" id="s-eye" type="button">إظهار</button>
+      </div>
+      <div class="strength"><i id="s-bar"></i></div>
+      <label for="s-pw2">تأكيد الكلمة</label>
+      <input id="s-pw2" type="password" autocomplete="new-password">
+      <label for="s-name">اسمك (اختياري)</label>
+      <input id="s-name" type="text" autocomplete="given-name" placeholder="عشان الخزنة تسلم عليك باسمك">
+      <div class="spacer" style="height:14px"></div>
+      <button class="btn" id="s-go">إنشاء الخزنة</button>
+      <p class="hint">لو عندك ملف نسخة احتياطية قديم، اعمله استيراد من شاشة الإعدادات بعد الدخول.</p>
+    </div>
+  </section>
+
+  <!-- UNLOCK -->
+  <section id="v-unlock" class="hidden">
+    <div class="top"><h1>خزنة كلمات السر</h1></div>
+    <div class="card">
+      <h2>افتح الخزنة</h2>
+      <button class="btn hidden" id="u-bio" type="button">افتح بالبصمة</button>
+      <p class="hint hidden" id="u-bio-msg"></p>
+      <div class="spacer hidden" id="u-bio-gap" style="height:12px"></div>
+      <label for="u-pw">كلمة السر الرئيسية</label>
+      <div class="pw-row">
+        <input id="u-pw" type="password" autocomplete="current-password">
+        <button class="icon-btn" id="u-eye" type="button">إظهار</button>
+      </div>
+      <div class="spacer" style="height:14px"></div>
+      <button class="btn" id="u-go">فتح</button>
+      <p class="hint" id="u-hint"></p>
+    </div>
+    <div class="card notice">
+      <b>تذكير:</b> تطبيق بسيط غير مُدقَّق أمنيًا — للمواقع العادية فقط، مش للبنوك.
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section id="v-list" class="hidden">
+    <div class="top">
+      <h1>الخزنة</h1>
+      <button class="icon-btn" id="l-lock" type="button">قفل</button>
+      <button class="icon-btn" id="l-settings" type="button">الإعدادات</button>
+    </div>
+    <p class="hint" id="l-greet" style="margin:-4px 0 10px"></p>
+    <input id="l-search" type="search" placeholder="دوّر بالاسم أو الموقع أو اليوزر" style="margin-bottom:12px">
+    <div id="l-entries"></div>
+    <div class="spacer"></div>
+    <button class="fab" id="l-add" type="button">+ إضافة</button>
+  </section>
+
+  <!-- EDIT -->
+  <section id="v-edit" class="hidden">
+    <div class="top"><h1 id="e-title">إضافة كلمة سر</h1></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn3" id="e-smart" type="button">لصق ذكي</button>
+        <button class="btn3" id="e-smart-toggle" type="button">فرّق نص</button>
+      </div>
+      <div id="e-smart-box" class="hidden">
+        <label for="e-smart-text">الصق الرسالة كلها هنا</label>
+        <textarea id="e-smart-text" placeholder="اسم الحافظة: نون&#10;الايميل: alaa@example.com&#10;الباسورد: 123456&#10;الملاحظات: حساب الشغل"></textarea>
+        <div class="spacer" style="height:8px"></div>
+        <button class="btn2" id="e-smart-go" type="button">وزّع على الخانات</button>
+        <p class="hint">بيقرأ العربي والإنجليزي، سواء العلامة والقيمة في سطر واحد أو سطرين.</p>
+      </div>
+      <label for="e-site">الموقع أو اسم الحساب</label>
+      <input id="e-site" type="text" placeholder="مثال: فيسبوك / البريد / نون">
+      <label for="e-user">اسم المستخدم أو الإيميل</label>
+      <input id="e-user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="e-pw">كلمة السر</label>
+      <div class="pw-row">
+        <input id="e-pw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-family:ui-monospace,monospace">
+        <button class="icon-btn" id="e-gen" type="button">توليد</button>
+      </div>
+      <label for="e-note">ملاحظة (اختياري)</label>
+      <textarea id="e-note" placeholder="مثال: حساب الشغل، فيه تحقق بخطوتين"></textarea>
+      <div class="spacer" style="height:14px"></div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn3" id="e-copy-u" type="button">نسخ اليوزر</button>
+        <button class="btn3" id="e-copy-p" type="button">نسخ كلمة السر</button>
+      </div>
+      <button class="btn" id="e-save" type="button">حفظ</button>
+      <div class="spacer" style="height:8px"></div>
+      <button class="btn2" id="e-cancel" type="button">إلغاء</button>
+      <div class="spacer" style="height:8px"></div>
+      <button class="btn2 hidden" id="e-del" type="button" style="color:var(--danger);border-color:#4a2b2b">حذف</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="hidden">
+    <div class="top"><h1>الإعدادات</h1><button class="icon-btn" id="set-back" type="button">رجوع</button></div>
+
+    <div class="card">
+      <h2>النسخ الاحتياطي التلقائي</h2>
+      <p class="dim" style="font-size:.9rem">التطبيق بيبعت الملف المشفَّر للسيرفر، والسيرفر بيبعته على إيميلك حسب الجدول اللي هتختاره. الملف مش هيتفتح من غير كلمة السر الرئيسية.</p>
+      <label for="set-url">عنوان السيرفر (webhook)</label>
+      <input id="set-url" type="url" autocapitalize="none" spellcheck="false" placeholder="https://...">
+      <label for="set-int">كل قد إيه؟</label>
+      <select id="set-int">
+        <option value="1">كل ساعة</option>
+        <option value="24" selected>كل يوم</option>
+        <option value="48">كل يومين</option>
+        <option value="168">كل أسبوع</option>
+      </select>
+      <div class="spacer" style="height:14px"></div>
+      <button class="btn" id="set-save" type="button">حفظ الإعدادات</button>
+      <div class="spacer" style="height:8px"></div>
+      <button class="btn2" id="set-now" type="button">نسخ احتياطي الآن</button>
+      <p class="hint" id="set-status"></p>
+    </div>
+
+    <div class="card">
+      <h2>نسخة مشفَّرة على الموبايل</h2>
+      <p class="dim" style="font-size:.9rem">ملف .vault — يتفتح بكلمة السر الرئيسية بس. احتفظ بيه في مكان آمن.</p>
+      <div class="row">
+        <button class="btn2" id="set-export" type="button">تصدير ملف</button>
+        <button class="btn2" id="set-import" type="button">استيراد ملف</button>
+      </div>
+      <input id="set-file" type="file" accept=".vault,.json,application/json" class="hidden">
+    </div>
+
+    <div class="card">
+      <h2>استرجاع من السيرفر</h2>
+      <p class="dim" style="font-size:.9rem">بينزّل آخر نسخة مرفوعة ويفكها بكلمة السر الرئيسية.</p>
+      <label for="set-rpw">كلمة السر الرئيسية للنسخة</label>
+      <input id="set-rpw" type="password" autocomplete="current-password" placeholder="نفس الكلمة اللي اتشفّرت بيها النسخة">
+      <div class="spacer" style="height:12px"></div>
+      <button class="btn2" id="set-restore" type="button">استرجاع آخر نسخة</button>
+    </div>
+
+    <div class="card">
+      <h2>اسمك</h2>
+      <p class="dim" style="font-size:.9rem">بيظهر في سطر الترحيب بعد ما تفتح الخزنة. تقدر تسيبه فاضي.</p>
+      <input id="set-name" type="text" placeholder="مثال: علاء">
+      <div class="spacer" style="height:12px"></div>
+      <button class="btn2" id="set-name-save" type="button">حفظ الاسم</button>
+    </div>
+
+    <div class="card">
+      <h2>فتح بالبصمة</h2>
+      <p class="dim" style="font-size:.9rem" id="bio-status">—</p>
+      <button class="btn2" id="bio-on" type="button">تفعيل البصمة على الموبايل ده</button>
+      <div class="spacer" style="height:8px"></div>
+      <button class="btn2 hidden" id="bio-off" type="button" style="color:var(--danger);border-color:#4a2b2b">إلغاء البصمة</button>
+      <p class="hint">البصمة بتفتح الخزنة على الجهاز ده بس. كلمة السر الرئيسية تفضل شغالة دايمًا كخطة بديلة، ولو البصمة فشلت هتكتب الكلمة.</p>
+    </div>
+
+    <div class="card">
+      <h2>تغيير كلمة السر الرئيسية</h2>
+      <label for="set-newpw">الكلمة الجديدة</label>
+      <input id="set-newpw" type="password" autocomplete="new-password">
+      <div class="spacer" style="height:12px"></div>
+      <button class="btn2" id="set-rekey" type="button">تغيير</button>
+    </div>
+
+    <div class="card notice">
+      <b>إيه اللي التطبيق ده مش بيحميك منه:</b>
+      <ul style="margin:8px 0 0;padding-inline-start:20px;font-size:.9rem">
+        <li>مش مُدقَّق أمنيًا. لو حد لاقى فتحة فيه، إحنا مش عارفينها.</li>
+        <li>لو موبايلك فيه برنامج تجسس أو الكيبورد بتاعه مخترق، ممكن كلمة السر تتسرب قبل التشفير.</li>
+        <li>لو نسيت الكلمة الرئيسية، مفيش استرجاع — لا مننا ولا من السيرفر.</li>
+        <li>لو حد أخد الملف المشفَّر، هيحتاج يكسر الكلمة الرئيسية بالقوة الغاشمة. كلمة سر ضعيفة = خطر.</li>
+        <li>السيرفر بيشوف وقت الرفع وحجم الملف بس. محتوى الملف مشفَّر.</li>
+      </ul>
+    </div>
+    <div class="spacer"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+var LS_BLOB = 'vault_blob_v1';
+var LS_CFG  = 'vault_cfg_v1';
+var ITER    = 310000;
+var DEFAULT_HOOK = 'https://n8n-alaa-8570.onrender.com/webhook/vault-7f3k9q2m';
+
+var state = { key:null, salt:null, iter:ITER, blob:null, entries:[], editing:null, timer:null, name:'' };
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ['v-setup','v-unlock','v-list','v-edit','v-set'].forEach(function(v){ $(v).classList.add('hidden'); });
+  $(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+var toastT=null;
+function toast(msg, err){
+  var t=$('toast'); t.textContent=msg; t.className='toast on'+(err?' err':'');
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.className='toast'+(err?' err':''); }, 3200);
+}
+function b64(buf){
+  var b=new Uint8Array(buf), s='';
+  for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function unb64(str){
+  var s=atob(str), a=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i);
+  return a;
+}
+function rand(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function nowISO(){ return new Date().toISOString(); }
+function deviceLabel(){
+  var ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)) return 'Android';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'iPhone';
+  return 'Browser';
+}
+
+/* ---------- crypto ---------- */
+async function deriveKey(password, saltBytes, iter){
+  var enc=new TextEncoder();
+  var base=await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:saltBytes, iterations:iter, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+}
+async function encryptJSON(obj, key){
+  var iv=rand(12);
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv: b64(iv), ct: b64(ct)};
+}
+async function decryptJSON(ivB64, ctB64, key){
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(ivB64)}, key, unb64(ctB64));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- storage ---------- */
+function readBlob(){
+  try{ var s=localStorage.getItem(LS_BLOB); return s? JSON.parse(s): null; }catch(e){ return null; }
+}
+function writeBlob(b){ localStorage.setItem(LS_BLOB, JSON.stringify(b)); state.blob=b; }
+function readCfg(){
+  var d={url:DEFAULT_HOOK, interval:24, lastBackupAt:null};
+  try{ var s=localStorage.getItem(LS_CFG); if(s){ var o=JSON.parse(s); for(var k in o) d[k]=o[k]; } }catch(e){}
+  return d;
+}
+function writeCfg(c){ localStorage.setItem(LS_CFG, JSON.stringify(c)); }
+
+async function contentHash(){
+  var rows = state.entries.map(function(e){
+    return { site:String(e.site||''), user:String(e.user||''), password:String(e.password||''), note:String(e.note||'') };
+  });
+  rows.sort(function(a,b){
+    var x=(a.site+'\u0000'+a.user).toLowerCase(), y=(b.site+'\u0000'+b.user).toLowerCase();
+    return x<y? -1 : x>y? 1 : 0;
+  });
+  var canon = JSON.stringify({ name:state.name||'', entries:rows });
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon));
+  return b64(buf).replace(/=+$/,'');
+}
+
+async function persist(){
+  var r=await encryptJSON({entries:state.entries, profile:{name:state.name||''}}, state.key);
+  var b={
+    v:1, alg:'AES-GCM-256',
+    kdf:{name:'PBKDF2-SHA256', iter:state.iter, salt:state.salt},
+    iv:r.iv, ct:r.ct,
+    createdAt: state.blob? state.blob.createdAt : nowISO(),
+    updatedAt: nowISO(),
+    device: deviceLabel()
+  };
+  writeBlob(b);
+  return b;
+}
+
+/* ---------- views ---------- */
+function renderGreeting(){
+  var el=$('l-greet'); if(!el) return;
+  var name=(state.name||'').trim();
+  var n=state.entries.length;
+  var cfg=readCfg();
+  var bits=[];
+  bits.push(name ? ('أهلاً يا '+name) : 'أهلاً بيك');
+  bits.push(n ? ('عندك '+n+(n===1?' كلمة سر':' كلمة سر')) : 'الخزنة فاضية لسه');
+  var t = cfg.lastChangedAt || cfg.lastBackupAt;
+  if(t){
+    try{ bits.push('آخر نسخة: '+new Date(t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})); }catch(e){}
+  }else{
+    bits.push('لسه مفيش نسخة احتياطية');
+  }
+  el.textContent = bits.join(' · ');
+}
+
+function renderList(){
+  renderGreeting();
+  var q=($('l-search').value||'').trim().toLowerCase();
+  var box=$('l-entries');
+  var items=state.entries.filter(function(e){
+    if(!q) return true;
+    return ((e.site||'')+' '+(e.user||'')+' '+(e.note||'')).toLowerCase().indexOf(q)>=0;
+  });
+  if(!items.length){
+    box.innerHTML='<div class="empty">'+(state.entries.length? 'مفيش نتائج' : 'الخزنة فاضية. اضغط + إضافة وابدأ.')+'</div>';
+    return;
+  }
+  box.innerHTML='';
+  items.forEach(function(e){
+    var d=document.createElement('div'); d.className='entry';
+    var initial=(e.site||'?').trim().charAt(0).toUpperCase();
+    d.innerHTML='<div class="avatar">'+initial.replace(/[<>&]/g,'')+'</div>'+
+      '<div class="meta"><div class="site"></div><div class="user"></div></div>'+
+      '<button class="icon-btn" type="button">نسخ</button>';
+    d.querySelector('.site').textContent=e.site||'(بدون اسم)';
+    d.querySelector('.user').textContent=e.user||'';
+    d.querySelector('button').addEventListener('click', function(ev){
+      ev.stopPropagation(); copyText(e.password||'', 'كلمة السر اتنسخت');
+    });
+    d.addEventListener('click', function(){ openEdit(e.id); });
+    box.appendChild(d);
+  });
+}
+
+function openEdit(id){
+  var e = id? state.entries.filter(function(x){return x.id===id;})[0] : null;
+  state.editing = e? e.id : null;
+  $('e-title').textContent = e? 'تعديل' : 'إضافة كلمة سر';
+  $('e-site').value = e? e.site||'' : '';
+  $('e-user').value = e? e.user||'' : '';
+  $('e-pw').value   = e? e.password||'' : '';
+  $('e-note').value = e? e.note||'' : '';
+  $('e-del').classList.toggle('hidden', !e);
+  syncGenBtn();
+  show('v-edit');
+  $('e-site').focus();
+}
+
+function openSettings(){
+  var c=readCfg();
+  $('set-url').value=c.url||'';
+  $('set-int').value=String(c.interval||24);
+  var st='';
+  if(c.lastChangedAt) st='آخر نسخة اتغيرت واتبعتت: '+new Date(c.lastChangedAt).toLocaleString('ar-EG');
+  else if(c.lastBackupAt) st='آخر نسخة اتحفظت: '+new Date(c.lastBackupAt).toLocaleString('ar-EG');
+  else st='لسه مفيش نسخة اتحفظت.';
+  if(c.lastChanged === false && c.lastCheckAt) st+=' · آخر فحص: '+new Date(c.lastCheckAt).toLocaleString('ar-EG')+' (مفيش جديد)';
+  st += (c.emailConfigured === true) ? ' · الإيميل متظبط' : ' · الإيميل مش متظبط';
+  if(c.lastError) st+=' — آخر محاولة فشلت: '+c.lastError;
+  $('set-status').textContent=st;
+  if($('set-name')) $('set-name').value=state.name||'';
+  refreshBioUi();
+  show('v-set');
+}
+
+function lock(){
+  state.key=null; state.entries=[]; state.blob=readBlob();
+  $('u-pw').value='';
+  $('u-hint').textContent = state.blob? 'الخزنة متقفلة.' : '';
+  show(state.blob? 'v-unlock':'v-setup');
+  clearTimeout(state.timer);
+}
+function bumpTimer(){
+  clearTimeout(state.timer);
+  if(!state.key) return;
+  state.timer=setTimeout(lock, 5*60*1000);
+}
+
+async function copyText(text, msg){
+  if(!text){ toast('مفيش حاجة تتنسخ', true); return; }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); }
+    else{
+      var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    toast(msg||'اتنسخ');
+  }catch(e){ toast('النسخ مرفوض من المتصفح — افتح الحقل وانسخ يدوي', true); }
+}
+
+/* ---------- backup ---------- */
+async function sendBackup(manual){
+  var cfg=readCfg();
+  if(!cfg.url){ toast('مفيش عنوان سيرفر محفوظ', true); return; }
+  var b=state.blob||readBlob();
+  if(!b){ toast('مفيش خزنة بعد', true); return; }
+  if(manual) exportFile();
+  var body={
+    device: deviceLabel(),
+    appVersion: 1,
+    updatedAt: b.updatedAt,
+    contentHash: await contentHash(),
+    payload: b
+  };
+  var ctrl=new AbortController();
+  var to=setTimeout(function(){ ctrl.abort(); }, 90000);
+  try{
+    var r=await fetch(cfg.url, {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    clearTimeout(to);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var j=null; try{ j=await r.json(); }catch(e){}
+    cfg.lastBackupAt=nowISO(); delete cfg.lastError;
+    cfg.lastCheckAt=cfg.lastBackupAt;
+    if(j && typeof j.emailConfigured === 'boolean') cfg.emailConfigured=j.emailConfigured;
+    if(j && typeof j.changed === 'boolean'){
+      cfg.lastChanged = j.changed;
+      if(j.changed) cfg.lastChangedAt=cfg.lastBackupAt;
+    }
+    writeCfg(cfg);
+    if(cfg.lastChanged === false){
+      toast('مفيش جديد من آخر نسخة — النسخة المخزّنة اتحدّثت');
+    }else if(cfg.emailConfigured === false){
+      toast(manual? 'اتحفظت على الجهاز وعلى السيرفر — الإيميل مش متظبط لسه' : 'نسخة على السيرفر — الإيميل مش متظبط لسه');
+    }else{
+      toast(manual? 'اتحفظت نسخة على الجهاز، واتبعت نسخة مشفَّرة' : 'نسخة احتياطية تلقائية اتبعتت');
+    }
+  }catch(err){
+    clearTimeout(to);
+    cfg.lastError=(err && err.name==='AbortError')? 'انتهت مدة الانتظار' : String(err.message||err);
+    writeCfg(cfg);
+    if(manual) toast('الرفع فشل: '+cfg.lastError, true);
+  }
+  if(!$('v-set').classList.contains('hidden')) openSettings();
+}
+
+function maybeAutoBackup(){
+  var cfg=readCfg();
+  if(!cfg.url || !cfg.interval) return;
+  var last=cfg.lastBackupAt? new Date(cfg.lastBackupAt).getTime() : 0;
+  var due=last + (Number(cfg.interval)*3600*1000);
+  if(Date.now() >= due){ sendBackup(false); }
+}
+
+/* ---------- import / export ---------- */
+function exportFile(){
+  var b=state.blob||readBlob();
+  if(!b){ toast('مفيش خزنة', true); return; }
+  var txt=JSON.stringify(b, null, 2);
+  var blob=new Blob([txt], {type:'application/json'});
+  var a=document.createElement('a');
+  var d=new Date(); var pad=function(n){return (n<10?'0':'')+n;};
+  a.href=URL.createObjectURL(blob);
+  a.download='vault-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.vault';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast('الملف المشفَّر اتنزّل');
+}
+
+async function importFile(file){
+  var txt=await file.text();
+  var b;
+  try{ b=JSON.parse(txt); }catch(e){ toast('الملف مش صالح', true); return; }
+  if(!b || !b.ct || !b.kdf || !b.kdf.salt){ toast('الملف مش نسخة خزنة', true); return; }
+  var pw=$('set-rpw').value;
+  if(!pw){ toast('اكتب كلمة السر الرئيسية في الخانة الأول', true); return; }
+  try{
+    var key=await deriveKey(pw, unb64(b.kdf.salt), b.kdf.iter||ITER);
+    var data=await decryptJSON(b.iv, b.ct, key);
+    if(!data || !Array.isArray(data.entries)) throw new Error('bad payload');
+    var cur=state.entries;
+    var merge=cur.length? confirm('عندك '+cur.length+' عنصر. اضغط موافق للدمج (الملف يضاف فوقهم)، أو إلغاء لاستبدال كل حاجة بالملف.') : false;
+    if(merge){
+      var seen={}; cur.forEach(function(e){ seen[(e.site||'')+'|'+(e.user||'')]=true; });
+      data.entries.forEach(function(e){ if(!seen[(e.site||'')+'|'+(e.user||'')]) cur.push(e); });
+      state.entries=cur;
+    }else{
+      state.entries=data.entries;
+    }
+    if(!state.name && data.profile && data.profile.name) state.name=data.profile.name;
+    await persist();
+    renderList(); toast('تم استيراد '+data.entries.length+' عنصر');
+  }catch(e){ toast('كلمة السر غلط أو الملف تالف', true); }
+}
+
+async function restoreFromServer(){
+  var cfg=readCfg();
+  if(!cfg.url){ toast('مفيش عنوان سيرفر', true); return; }
+  var url=cfg.url.replace(/\/+$/,'')+'-latest';
+  try{
+    var r=await fetch(url, {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var j=await r.json();
+    var b=j && j.payload;
+    if(!b || !b.ct) throw new Error('مفيش نسخة على السيرفر');
+    var pw=$('set-rpw').value;
+    if(!pw){ toast('اكتب كلمة السر الرئيسية في الخانة الأول', true); return; }
+    var key=await deriveKey(pw, unb64(b.kdf.salt), b.kdf.iter||ITER);
+    var data=await decryptJSON(b.iv, b.ct, key);
+    state.key=key; state.salt=b.kdf.salt; state.iter=b.kdf.iter||ITER; state.blob=b;
+    state.entries=data.entries||[];
+    state.name=(data.profile && data.profile.name)||'';
+    await persist(); renderList(); show('v-list');
+    toast('تم الاسترجاع: '+state.entries.length+' عنصر');
+  }catch(e){ toast('الاسترجاع فشل: '+(e.message||e), true); }
+}
+
+/* ---------- password generator ---------- */
+function syncGenBtn(){
+  var btn=$('e-gen'), pw=$('e-pw');
+  if(!btn || !pw) return;
+  btn.classList.toggle('hidden', pw.value.length > 0);
+}
+
+function genPassword(){
+  var chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_=+';
+  var a=rand(20), out='';
+  for(var i=0;i<20;i++) out+=chars.charAt(a[i]%chars.length);
+  $('e-pw').value=out;
+  syncGenBtn();
+  toast('اتولّدت كلمة سر 20 حرف');
+}
+
+function applySmart(t){
+  var r = parseSmartText(t);
+  var n = 0;
+  if(r.site && !$('e-site').value){ $('e-site').value = r.site; n++; }
+  if(r.user && !$('e-user').value){ $('e-user').value = r.user; n++; }
+  if(r.password && !$('e-pw').value){ $('e-pw').value = r.password; n++; }
+  if(r.note){ $('e-note').value = ($('e-note').value ? $('e-note').value + '\n' : '') + r.note; n++; }
+  $('e-smart-box').classList.add('hidden');
+  $('e-smart-text').value = '';
+  syncGenBtn();
+  if(n) toast('اتوزّعت على الخانات — راجعها قبل الحفظ');
+  else toast('مفيش حاجة اتقريت، الصقها في الملاحظات يدوي', true);
+}
+
+/* ---------- strength ---------- */
+function strengthOf(pw){
+  var s=0;
+  if(pw.length>=8) s++;
+  if(pw.length>=12) s++;
+  if(pw.length>=16) s++;
+  if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw)) s++;
+  if(/[0-9]/.test(pw)) s++;
+  if(/[^A-Za-z0-9]/.test(pw)) s++;
+  return Math.min(1, s/6);
+}
+
+/* ---------- fingerprint unlock (WebAuthn PRF) ---------- */
+var LS_BIO = 'vault_bio_v1';
+
+function readBio(){ try{ var s=localStorage.getItem(LS_BIO); return s? JSON.parse(s): null; }catch(e){ return null; } }
+function writeBio(o){ if(o) localStorage.setItem(LS_BIO, JSON.stringify(o)); else localStorage.removeItem(LS_BIO); }
+function b64url(buf){
+  var b=new Uint8Array(buf), s='';
+  for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unb64url(str){
+  var s=str.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4) s+='=';
+  return unb64(s);
+}
+function bioAvailable(){
+  return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get && window.isSecureContext);
+}
+/* turn a 32-byte PRF output into an AES-GCM wrapping key */
+async function prfToWrapKey(prfOut, wrapSalt){
+  var base=await crypto.subtle.importKey('raw', prfOut, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'HKDF', hash:'SHA-256', salt:wrapSalt, info:new TextEncoder().encode('vault-bio-wrap-v1')},
+    base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function askPrf(credIdB64url, prfSalt, forCreate){
+  /* create the credential if none exists, then always evaluate PRF on get() */
+  var credId = credIdB64url? unb64url(credIdB64url) : null;
+  if(!credId){
+    var created = await navigator.credentials.create({publicKey:{
+      challenge: rand(32),
+      rp:{ id: location.hostname, name:'خزنة كلمات السر' },
+      user:{ id: rand(16), name:'vault-user', displayName:'خزنة' },
+      pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+      authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred' },
+      attestation:'none',
+      timeout:60000,
+      extensions:{ prf:{} }
+    }});
+    if(!created) throw new Error('no credential');
+    credId = created.rawId;
+  }
+  var assertion = await navigator.credentials.get({publicKey:{
+    challenge: rand(32),
+    rpId: location.hostname,
+    allowCredentials:[{ type:'public-key', id: credId }],
+    userVerification:'required',
+    timeout:60000,
+    extensions:{ prf:{ eval:{ first: prfSalt } } }
+  }});
+  if(!assertion) throw new Error('no assertion');
+  var ext = assertion.getClientExtensionResults && assertion.getClientExtensionResults();
+  var out = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+  if(!out) throw new Error('prf-unsupported');
+  return { credId: b64url(assertion.rawId || credId), prfOut: new Uint8Array(out) };
+}
+
+async function enableBiometric(){
+  if(!bioAvailable()){ toast('المتصفح ده مش بيدعم فتح بالبصمة', true); return; }
+  if(!state.key){ toast('افتح الخزنة الأول', true); return; }
+  try{
+    if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+      var ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      if(!ok){ toast('مفيش بصمة متاحة على الجهاز ده', true); return; }
+    }
+  }catch(e){}
+  var prfSalt = rand(32), wrapSalt = rand(16), iv = rand(12);
+  try{
+    var r = await askPrf(null, prfSalt, true);
+    var wrapKey = await prfToWrapKey(r.prfOut, wrapSalt);
+    var raw = await crypto.subtle.exportKey('raw', state.key);
+    var wrapped = await crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, wrapKey, raw);
+    writeBio({ v:1, credId:r.credId, prfSalt:b64(prfSalt), wrapSalt:b64(wrapSalt), iv:b64(iv), wrapped:b64(wrapped), created:nowISO() });
+    toast('البصمة اتفعّلت على الجهاز ده');
+    refreshBioUi(); openSettings();
+  }catch(err){
+    var m = String(err && err.message || err);
+    if(m === 'prf-unsupported') toast('جهازك بيعمل بصمة، لكن مش بيدعم تشفير المفتاح بها (PRF). استخدم كلمة السر.', true);
+    else if(/NotAllowed|abort/i.test(m)) toast('ماحصلش تأكيد بالبصمة، جرّب تاني', true);
+    else toast('مش عارف أفعّل البصمة: '+m, true);
+  }
+}
+
+async function unlockWithBiometric(){
+  var bio = readBio();
+  if(!bio){ toast('البصمة مش مفعّلة', true); return; }
+  var btn=$('u-bio'); btn.disabled=true;
+  try{
+    var r = await askPrf(bio.credId, unb64(bio.prfSalt), false);
+    var wrapKey = await prfToWrapKey(r.prfOut, unb64(bio.wrapSalt));
+    var raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(bio.iv)}, wrapKey, unb64(bio.wrapped));
+    var key = await crypto.subtle.importKey('raw', raw, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+    var b = readBlob();
+    var data = await decryptJSON(b.iv, b.ct, key);
+    state.key=key; state.salt=b.kdf.salt; state.iter=b.kdf.iter||ITER; state.blob=b;
+    state.entries=data.entries||[];
+    state.name=(data.profile && data.profile.name)||'';
+    renderList(); show('v-list'); bumpTimer(); maybeAutoBackup();
+    toast('اتفتحت بالبصمة');
+  }catch(err){
+    var m = String(err && err.message || err);
+    if(m === 'prf-unsupported'){
+      writeBio(null); refreshBioUi();
+      toast('الجهاز ده مش بيدعم البصمة للتشفير. اكتب كلمة السر، وتقدر تلغي البصمة من الإعدادات.', true);
+    }else if(/NotAllowed|abort/i.test(m)){
+      toast('البصمة ماتأكدتش. اكتب كلمة السر الرئيسية تحت.', true);
+    }else if(/OperationError|DataError/i.test(m)){
+      writeBio(null); refreshBioUi();
+      toast('نسخة البصمة بقت قديمة (كلمة السر اتغيرت؟). اكتب كلمة السر وأعد تفعيل البصمة.', true);
+    }else{
+      toast('البصمة مش شغالة دلوقتي. اكتب كلمة السر.', true);
+    }
+    $('u-pw').focus();
+  }finally{ btn.disabled=false; }
+}
+
+function refreshBioUi(){
+  var bio = readBio();
+  var btn=$('u-bio'), msg=$('u-bio-msg'), gap=$('u-bio-gap');
+  if(btn){
+    var showBtn = !!bio && bioAvailable();
+    btn.classList.toggle('hidden', !showBtn);
+    gap.classList.toggle('hidden', !showBtn);
+    msg.classList.toggle('hidden', !showBtn);
+    msg.textContent = showBtn? 'أو اكتب كلمة السر الرئيسية تحت.' : '';
+  }
+  var st=$('bio-status');
+  if(st){
+    if(!bioAvailable()) st.textContent='المتصفح ده مش بيدعم فتح بالبصمة.';
+    else if(bio) st.textContent='البصمة مفعّلة على الجهاز ده (اتعملت '+new Date(bio.created).toLocaleDateString('ar-EG')+').';
+    else st.textContent='البصمة مش مفعّلة. لو فعّلتها هتفتح الخزنة ببصمة صباعك، وكلمة السر تفضل بديلة.';
+    $('bio-on').classList.toggle('hidden', !!bio || !bioAvailable());
+    $('bio-off').classList.toggle('hidden', !bio);
+  }
+}
+
+/* SMART-PASTE-START */
+var SMART_LABELS = {
+  site: ['اسم الحافظة','اسم الحافظه','اسم الحفظة','اسم الموقع','الموقع','الحافظة','الحافظه','اسم الحساب','اسم التطبيق','الاسم','site','sitename','website','web','name','title','app','service','account name','account'],
+  user: ['الايميل','الإيميل','ايميل','إيميل','البريد الالكتروني','البريد الإلكتروني','البريد','اليوزر','يوزر','اسم المستخدم','المستخدم','الحساب','email','e-mail','mail','username','user name','user','login','userid','id'],
+  password: ['الباسورد','باسورد','الباسوورد','كلمة السر','كلمه السر','كلمة المرور','كلمه المرور','الرقم السري','الرقم السرى','password','pass','pwd','passcode','pass word'],
+  note: ['الملاحظات','ملاحظات','ملاحظة','ملاحظه','الوصف','تفاصيل','اضافات','إضافات','notes','note','comment','comments','description','desc','extra','memo']
+};
+function smartNorm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'')
+    .replace(/[\u0622\u0623\u0625]/g,'\u0627')
+    .replace(/\u0649/g,'\u064A')
+    .replace(/\u0629/g,'\u0647')
+    .replace(/[\u200c-\u200f]/g,'')
+    .replace(/\s+/g,' ')
+    .trim()
+    .toLowerCase();
+}
+function smartFieldFor(label, allowLoose){
+  var k = smartNorm(label).replace(/[:\u061B;\u060C,\.]+$/,'').trim();
+  if(!k) return null;
+  var f, list, i;
+  for(f in SMART_LABELS){
+    list = SMART_LABELS[f];
+    for(i=0;i<list.length;i++){ if(smartNorm(list[i]) === k) return f; }
+  }
+  if(allowLoose === false) return null;
+  var order = ['password','user','site','note'];
+  for(var j=0;j<order.length;j++){
+    f = order[j]; list = SMART_LABELS[f];
+    for(i=0;i<list.length;i++){
+      var w = smartNorm(list[i]);
+      if(w.length >= 4 && k.indexOf(w) >= 0) return f;
+    }
+  }
+  return null;
+}
+function parseSmartText(text){
+  var out = { site:'', user:'', password:'', note:'' };
+  var extra = [];
+  var lines = String(text||'').split(/\r?\n/).map(function(l){ return l.trim(); });
+  var i = 0;
+  while(i < lines.length){
+    var line = lines[i];
+    if(!line){ i++; continue; }
+    var m = line.match(/^([^:\uFF1A]{1,30})[:\uFF1A]\s*(.*)$/);
+    if(m && m[2].trim()){
+      var f = smartFieldFor(m[1]);
+      if(f){ out[f] = out[f] ? out[f] + '\n' + m[2].trim() : m[2].trim(); }
+      else { extra.push(line); }
+      i++; continue;
+    }
+    if(m && !m[2].trim()){
+      var f2 = smartFieldFor(m[1]);
+      if(f2 && i+1 < lines.length && lines[i+1] && !smartFieldFor((lines[i+1].match(/^([^:\uFF1A]{1,30})[:\uFF1A]/)||[])[1])){
+        out[f2] = out[f2] ? out[f2] + '\n' + lines[i+1] : lines[i+1];
+        i += 2; continue;
+      }
+      if(f2){ i++; continue; }
+    }
+    var bare = smartFieldFor(line.replace(/[:\uFF1A]$/,''), false);
+    if(bare){
+      if(i+1 < lines.length && lines[i+1]){
+        out[bare] = out[bare] ? out[bare] + '\n' + lines[i+1] : lines[i+1];
+        i += 2; continue;
+      }
+      i++; continue;
+    }
+    if(!out.user && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(line)){ out.user = line; i++; continue; }
+    extra.push(line);
+    i++;
+  }
+  if(!out.site && !out.password && extra.length){
+    var emailLine = null, others = [];
+    for(var e=0;e<extra.length;e++){
+      if(!out.user && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extra[e])) { out.user = extra[e]; emailLine = extra[e]; }
+      else others.push(extra[e]);
+    }
+    var haveEmail = !!emailLine || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.user || '');
+    if(haveEmail && others.length === 2){ out.site = others[0]; out.password = others[1]; extra = []; }
+    else if(haveEmail && others.length === 1){ out.password = others[0]; extra = []; }
+    else { extra = extra.filter(function(x){ return x !== emailLine; }); }
+  }
+  out.note = [out.note].concat(extra).filter(function(x){ return x; }).join('\n');
+  return out;
+}
+/* SMART-PASTE-END */
+
+/* ---------- wiring ---------- */
+$('s-pw').addEventListener('input', function(){
+  var v=this.value, p=strengthOf(v), bar=$('s-bar');
+  bar.style.width=Math.round(p*100)+'%';
+  bar.style.background = p<0.4? 'var(--danger)' : (p<0.7? 'var(--warn)' : 'var(--accent)');
+});
+$('s-eye').addEventListener('click', function(){
+  var i=$('s-pw'); i.type = i.type==='password'? 'text':'password';
+  this.textContent = i.type==='password'? 'إظهار':'إخفاء';
+});
+$('u-eye').addEventListener('click', function(){
+  var i=$('u-pw'); i.type = i.type==='password'? 'text':'password';
+  this.textContent = i.type==='password'? 'إظهار':'إخفاء';
+});
+
+$('s-go').addEventListener('click', async function(){
+  var pw=$('s-pw').value, pw2=$('s-pw2').value;
+  if(pw.length<12){ toast('خليها 12 حرف على الأقل', true); return; }
+  if(pw!==pw2){ toast('الكلمتين مش زي بعض', true); return; }
+  var salt=rand(16);
+  state.salt=b64(salt); state.iter=ITER;
+  state.key=await deriveKey(pw, salt, ITER);
+  state.entries=[];
+  state.name=($('s-name').value||'').trim();
+  await persist();
+  $('s-pw').value=''; $('s-pw2').value='';
+  renderList(); show('v-list'); bumpTimer();
+  toast('الخزنة اتعملت — ابدأ تضيف');
+  maybeAutoBackup();
+});
+
+$('u-go').addEventListener('click', async function(){
+  var pw=$('u-pw').value;
+  var b=readBlob();
+  if(!b){ toast('مفيش خزنة على الجهاز', true); return; }
+  $('u-go').disabled=true;
+  try{
+    var key=await deriveKey(pw, unb64(b.kdf.salt), b.kdf.iter||ITER);
+    var data=await decryptJSON(b.iv, b.ct, key);
+    state.key=key; state.salt=b.kdf.salt; state.iter=b.kdf.iter||ITER; state.blob=b;
+    state.entries=data.entries||[];
+    state.name=(data.profile && data.profile.name)||'';
+    $('u-pw').value='';
+    renderList(); show('v-list'); bumpTimer();
+    maybeAutoBackup();
+  }catch(e){
+    toast('كلمة السر غلط', true);
+    $('u-hint').textContent='جرّب تاني. مفيش استرجاع لو نسيتها.';
+  }finally{ $('u-go').disabled=false; }
+});
+$('u-pw').addEventListener('keydown', function(e){ if(e.key==='Enter') $('u-go').click(); });
+$('u-bio').addEventListener('click', unlockWithBiometric);
+$('bio-on').addEventListener('click', enableBiometric);
+$('bio-off').addEventListener('click', function(){
+  writeBio(null); refreshBioUi(); openSettings();
+  toast('البصمة اتلغت من الجهاز ده');
+});
+
+$('l-lock').addEventListener('click', lock);
+$('l-settings').addEventListener('click', openSettings);
+$('l-add').addEventListener('click', function(){ openEdit(null); });
+$('l-search').addEventListener('input', renderList);
+
+$('e-save').addEventListener('click', async function(){
+  var site=$('e-site').value.trim(), user=$('e-user').value.trim(),
+      pw=$('e-pw').value, note=$('e-note').value.trim();
+  if(!site && !user && !pw){ toast('اكتب على الأقل اسم الموقع', true); return; }
+  if(state.editing){
+    var e=state.entries.filter(function(x){return x.id===state.editing;})[0];
+    if(e){ e.site=site; e.user=user; e.password=pw; e.note=note; e.updatedAt=nowISO(); }
+  }else{
+    state.entries.unshift({id:'e'+Date.now()+Math.floor(Math.random()*1000), site:site, user:user, password:pw, note:note, updatedAt:nowISO()});
+  }
+  await persist();
+  renderList(); show('v-list'); bumpTimer();
+  toast('اتحفظ');
+  maybeAutoBackup();
+});
+$('e-cancel').addEventListener('click', function(){ renderList(); show('v-list'); });
+$('e-pw').addEventListener('input', syncGenBtn);
+$('e-gen').addEventListener('click', function(){ if($('e-pw').value){ toast('امسح الخانة الأول لو عايز تولّد واحدة جديدة', true); return; } genPassword(); });
+$('e-smart-toggle').addEventListener('click', function(){
+  $('e-smart-box').classList.toggle('hidden');
+  if(!$('e-smart-box').classList.contains('hidden')) $('e-smart-text').focus();
+});
+$('e-smart').addEventListener('click', async function(){
+  try{
+    var t = await navigator.clipboard.readText();
+    if(!t){ toast('الحافظة فاضية', true); return; }
+    applySmart(t);
+  }catch(e){
+    $('e-smart-box').classList.remove('hidden');
+    $('e-smart-text').focus();
+    toast('المتصفح مش سامح بالقراءة — الصق في الخانة واضغط وزّع', true);
+  }
+});
+$('e-smart-go').addEventListener('click', function(){ applySmart($('e-smart-text').value); });
+$('e-copy-u').addEventListener('click', function(){ copyText($('e-user').value, 'اليوزر اتنسخ'); });
+$('e-copy-p').addEventListener('click', function(){ copyText($('e-pw').value, 'كلمة السر اتنسخت'); });
+$('e-del').addEventListener('click', async function(){
+  if(!state.editing) return;
+  if(!confirm('تحذف العنصر ده؟')) return;
+  state.entries=state.entries.filter(function(x){ return x.id!==state.editing; });
+  await persist();
+  renderList(); show('v-list');
+  toast('اتحذف');
+  maybeAutoBackup();
+});
+
+$('set-back').addEventListener('click', function(){ renderList(); show('v-list'); });
+$('set-save').addEventListener('click', function(){
+  var cfg=readCfg();
+  cfg.url=$('set-url').value.trim()||DEFAULT_HOOK;
+  cfg.interval=Number($('set-int').value)||24;
+  writeCfg(cfg); openSettings(); toast('الإعدادات اتحفظت');
+});
+$('set-now').addEventListener('click', function(){ sendBackup(true); });
+$('set-name-save').addEventListener('click', async function(){
+  state.name=($('set-name').value||'').trim();
+  await persist();
+  renderGreeting();
+  toast(state.name ? ('تم، هسلّم عليك باسم '+state.name) : 'تم، هسلّم عليك من غير اسم');
+});
+$('set-export').addEventListener('click', exportFile);
+$('set-import').addEventListener('click', function(){ $('set-file').click(); });
+$('set-file').addEventListener('change', function(){
+  if(this.files && this.files[0]) importFile(this.files[0]);
+  this.value='';
+});
+$('set-restore').addEventListener('click', restoreFromServer);
+$('set-rekey').addEventListener('click', async function(){
+  var np=$('set-newpw').value;
+  if(np.length<12){ toast('12 حرف على الأقل', true); return; }
+  var salt=rand(16);
+  state.salt=b64(salt); state.iter=ITER;
+  state.key=await deriveKey(np, salt, ITER);
+  await persist();
+  writeBio(null);
+  refreshBioUi();
+  $('set-newpw').value='';
+  toast('كلمة السر اتغيرت، واعمل نسخة احتياطية جديدة');
+});
+
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='visible' && state.key) bumpTimer();
+});
+['click','keydown','touchstart'].forEach(function(ev){
+  document.addEventListener(ev, function(){ if(state.key) bumpTimer(); }, {passive:true});
+});
+
+/* ---------- boot ---------- */
+(async function boot(){
+  var b=readBlob();
+  state.blob=b;
+  if(!b){ show('v-setup'); }
+  else { show('v-unlock'); }
+  refreshBioUi();
+  if('serviceWorker' in navigator){
+    try{ await navigator.serviceWorker.register('sw.js'); }catch(e){}
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
